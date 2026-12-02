@@ -16,3 +16,11 @@ func ReadInput(path string) string {
 func Lines(s string) []string {
 	return strings.Split(strings.ReplaceAll(s, "\r\n", "\n"), "\n")
 }
+
+func Chars(s string) []string {
+	chars := make([]string, len(s))
+	for index, char := range s {
+		chars[index] = string(char)
+	}
+	return chars
+}
