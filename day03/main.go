@@ -13,10 +13,19 @@ func main() {
 	forestMatrix := make([][]int, len(forestLines))
 	for y, row := range forestLines {
 		forestMatrix[y] = make([]int, len(row))
-		fmt.Println(row)
+		if y == 0 {
+			fmt.Print("\\ ")
+		}
 		for x, cell := range row {
 			forestMatrix[y][x] = int(cell)
+			if y == 0 {
+				fmt.Print(x)
+			}
 		}
+		if y == 0 {
+			fmt.Print("\n")
+		}
+		fmt.Println(y, row)
 	}
 
 	squares := 0
@@ -30,27 +39,29 @@ func main() {
 		}
 	}
 
-	fmt.Println("\nSquares")
+	fmt.Println("\n-- Part Two --")
+	fmt.Println("Squares")
 	fmt.Println(squares)
 }
 
 func checkSquare(matrix [][]int, x1 int, y1 int) int {
 	squares := 0
-	fmt.Println("CheckSquares")
-	fmt.Println("Start TR", x1, y1)
-	for x := x1; x < len(matrix[y1]); x++ {
-		cell_tl := matrix[y1][x]
-		if x != x1 && cell_tl == 35 {
-			x2 := x
-			fmt.Println("Found TL", x2, y1)
-			width := x2 - x1
-			y2 := y1 + width
-			if len(matrix) > y2 && matrix[y2][x2] == 35 {
-				fmt.Println("Found BL", x2, y2)
-				if matrix[y2][x1] == 35 {
-					squares++
-					fmt.Println("Confirmed BR", x1, y2)
-					fmt.Println("SQUARE FOUND")
+	for y := y1; y < len(matrix); y++ {
+		for x := x1; x < len(matrix[y1]); x++ {
+			cell_tl := matrix[y][x]
+			if x != x1 && cell_tl == 35 {
+				x2 := x
+				y2 := y
+				vector := [2]int{x2 - x1, y2 - y1}
+				x3 := x2 - vector[1]
+				y3 := y2 + vector[0]
+				if y3 >= 0 && y3 < len(matrix) && x3 >= 0 && x3 < len(matrix[y3]) && matrix[y3][x3] == 35 {
+					x4 := x1 - vector[1]
+					y4 := y1 + vector[0]
+
+					if y4 >= 0 && y4 < len(matrix) && x4 >= 0 && x4 < len(matrix[y4]) && matrix[y4][x4] == 35 {
+						squares++
+					}
 				}
 			}
 		}
