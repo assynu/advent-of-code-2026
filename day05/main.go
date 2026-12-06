@@ -9,12 +9,14 @@ import (
 )
 
 var microwaveValue = 0
+var instructions map[string]func()
+var distinctResults map[int]bool
 
 func main() {
 	fmt.Println("Input:")
 	input := utils.ReadInput("day05/input.txt")
 	fmt.Println(input)
-	instructions := make(map[string]func())
+	instructions = make(map[string]func())
 
 	for instruction := range strings.SplitSeq(input, " ") {
 		fmt.Println("Mapping", instruction)
@@ -52,7 +54,9 @@ func main() {
 		fmt.Println("Mapped", instruction)
 	}
 
-	distinctResults := make(map[int]bool)
+	fmt.Println("\n-- Part One --")
+
+	distinctResults = make(map[int]bool)
 	for key1, instruction1 := range instructions {
 		for key2, instruction2 := range instructions {
 			for key3, instruction3 := range instructions {
@@ -74,6 +78,31 @@ func main() {
 		sum += key
 	}
 	fmt.Println("Sum:", sum)
+
+	fmt.Println("\n-- Part Two --")
+
+	distinctResults = make(map[int]bool)
+	tryWithAllInstructions(0)
+	sum = 0
+	for key := range distinctResults {
+		sum += key
+	}
+	fmt.Println("Sum:", sum)
+}
+
+func tryWithAllInstructions(value int) {
+	for key, instruction := range instructions {
+		fmt.Println(key, "for", value)
+		microwaveValue = value
+		instruction()
+		if microwaveValue > 0 && microwaveValue > 9999 {
+			microwaveValue = value
+		}
+		if !distinctResults[microwaveValue] {
+			distinctResults[microwaveValue] = true
+			tryWithAllInstructions(microwaveValue)
+		}
+	}
 }
 
 func replace(oldValue string, newValue string) {
