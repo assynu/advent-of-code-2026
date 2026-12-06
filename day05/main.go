@@ -10,16 +10,14 @@ import (
 
 var microwaveValue = 0
 var instructions map[string]func()
-var distinctResults map[int]bool
 
 func main() {
 	fmt.Println("Input:")
-	input := utils.ReadInput("day05/input.txt")
+	input := strings.TrimSpace(utils.ReadInput("day05/input.txt"))
 	fmt.Println(input)
-	instructions = make(map[string]func())
 
+	instructions = make(map[string]func())
 	for instruction := range strings.SplitSeq(input, " ") {
-		fmt.Println("Mapping", instruction)
 		switch {
 		case strings.Contains(instruction, "->"):
 			oldValue := string(instruction[1])
@@ -51,58 +49,54 @@ func main() {
 			}
 			instructions[instruction] = func() { append(intValue) }
 		}
-		fmt.Println("Mapped", instruction)
 	}
 
 	fmt.Println("\n-- Part One --")
 
-	distinctResults = make(map[int]bool)
-	for key1, instruction1 := range instructions {
-		for key2, instruction2 := range instructions {
-			for key3, instruction3 := range instructions {
-				microwaveValue = 0
-				instruction1()
-				instruction2()
-				instruction3()
-				if !distinctResults[microwaveValue] {
-					fmt.Println(key1, key2, key3, ":", microwaveValue)
-					distinctResults[microwaveValue] = true
-				}
-			}
-		}
-
+	values := map[int]bool{0: true}
+	for range 3 {
+		values = pressAllInstructions(values, false)
 	}
-
-	sum := 0
-	for key := range distinctResults {
-		sum += key
-	}
-	fmt.Println("Sum:", sum)
+	fmt.Println("Sum:", sum(values))
 
 	fmt.Println("\n-- Part Two --")
 
-	distinctResults = make(map[int]bool)
-	tryWithAllInstructions(0)
-	sum = 0
-	for key := range distinctResults {
-		sum += key
+	distinctResults := map[int]bool{0: true}
+	newValues := map[int]bool{0: true}
+	for len(newValues) > 0 {
+		results := pressAllInstructions(newValues, true)
+		newValues = make(map[int]bool)
+		for result := range results {
+			if !distinctResults[result] {
+				distinctResults[result] = true
+				newValues[result] = true
+			}
+		}
 	}
-	fmt.Println("Sum:", sum)
+	fmt.Println("Sum:", sum(distinctResults))
 }
 
-func tryWithAllInstructions(value int) {
-	for key, instruction := range instructions {
-		fmt.Println(key, "for", value)
-		microwaveValue = value
-		instruction()
-		if microwaveValue > 0 && microwaveValue > 9999 {
+func pressAllInstructions(values map[int]bool, limitToFourDigits bool) map[int]bool {
+	results := make(map[int]bool)
+	for value := range values {
+		for _, instruction := range instructions {
 			microwaveValue = value
-		}
-		if !distinctResults[microwaveValue] {
-			distinctResults[microwaveValue] = true
-			tryWithAllInstructions(microwaveValue)
+			instruction()
+			if limitToFourDigits && microwaveValue > 9999 {
+				microwaveValue = value
+			}
+			results[microwaveValue] = true
 		}
 	}
+	return results
+}
+
+func sum(values map[int]bool) int {
+	sum := 0
+	for value := range values {
+		sum += value
+	}
+	return sum
 }
 
 func replace(oldValue string, newValue string) {
@@ -138,5 +132,5 @@ func oct() {
 }
 
 func bksp() {
-	microwaveValue = microwaveValue / 10
+	microwaveValue /= 10
 }
